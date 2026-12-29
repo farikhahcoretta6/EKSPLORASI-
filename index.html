@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUANTUM-EXPLORE 3D | Media Pembelajaran Kimia Interaktif</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070b14',
+              900: '#0b1120',
+              800: '#111a2e',
+              700: '#1a2642',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b1120;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.06) 0%, transparent 45%);
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism panel */
+    .glass {
+      background: rgba(17, 26, 46, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Flame Animation */
+    @keyframes flicker {
+      0%, 100% { transform: scaleX(1) scaleY(1) skewX(0deg); opacity: 0.95; }
+      25% { transform: scaleX(0.95) scaleY(1.04) skewX(-2deg); opacity: 1; }
+      50% { transform: scaleX(1.03) scaleY(0.97) skewX(1.5deg); opacity: 0.92; }
+      75% { transform: scaleX(0.98) scaleY(1.06) skewX(-1deg); opacity: 0.98; }
+    }
+    .flame-outer {
+      animation: flicker 0.22s infinite alternate ease-in-out;
+      transform-origin: bottom center;
+      filter: blur(2px);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    .flame-inner {
+      animation: flicker 0.18s infinite alternate-reverse ease-in-out;
+      transform-origin: bottom center;
+      filter: blur(1px);
+    }
+
+    /* Orbital Canvas */
+    #orbitalCanvas, #miniOrbitalCanvas {
+      touch-action: none;
+      cursor: grab;
+    }
+    #orbitalCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #06b6d4;
+      border: 2px solid #e0f2fe;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.6);
+    }
+  </style>
+</head>
+<body class="text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 glass border-b border-slate-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-violet-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <i class="fa-solid fa-atom text-white text-xl animate-[spin_10s_linear_infinite]"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-white to-violet-300 bg-clip-text text-transparent">
+            QUANTUM-EXPLORE 3D
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">
+            Eksplorasi Model Atom Mekanika Kuantum, Orbital 3D &amp; Bilangan Kuantum • Kimia SMA Fase E
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Credits Pill -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="hidden lg:inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-slate-300">
+          <i class="fa-solid fa-users text-cyan-400"></i>
+          Tim: Annida, Farikhah, Khoirur, Nur Hikmah, Retno
+        </span>
+        <button onclick="switchTab('about')" class="text-xs px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-info"></i> Penyusun &amp; Rancangan
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 pb-2.5 overflow-x-auto">
+      <div class="flex items-center gap-2 min-w-max" id="navTabs">
+        <button data-tab="lom1" onclick="switchTab('lom1')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+          <span>LOM-01: Uji Nyala</span>
+        </button>
+        <button data-tab="lom2" onclick="switchTab('lom2')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-cubes"></i>
+          <span>LOM-02: Orbital 3D</span>
+        </button>
+        <button data-tab="lom3" onclick="switchTab('lom3')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-gamepad"></i>
+          <span>LOM-03: Quantum Builder</span>
+        </button>
+        <button data-tab="lom4" onclick="switchTab('lom4')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>LOM-04: Kuis Two-Tier</span>
+        </button>
+        <button data-tab="about" onclick="switchTab('about')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>Penyusun &amp; Solusi</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- ==================== LOM-01: FENOMENA CAHAYA (UJI NYALA) ==================== -->
+    <section id="tab-lom1" class="tab-panel space-y-6">
+      <div class="glass rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">LOM-01 • Makroskopik → Submikroskopik</span>
+            <h2 class="text-xl sm:text-2xl font-bold mt-2">Fenomena Cahaya &amp; Warna Atom (Simulasi Uji Nyala)</h2>
+            <p class="text-sm text-slate-400 mt-1">Klik salah satu senyawa garam logam di bawah untuk mengamati warna nyala api khas akibat eksitasi &amp; de-eksitasi elektron.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Left: Virtual Bunsen Burner Stage -->
+          <div class="lg:col-span-5 bg-navy-950/90 border border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-between relative overflow-hidden min-h-[360px]">
+            <!-- Glow Background -->
+            <div id="flameGlow" class="absolute inset-x-0 top-12 h-56 mx-auto w-56 rounded-full opacity-25 blur-3xl transition-colors duration-500" style="background:#f59e0b;"></div>
+
+            <!-- Selected Salt Badge -->
+            <div class="w-full flex items-center justify-between z-10">
+              <span id="selectedSaltLabel" class="text-xs font-mono px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200">
+                Sampel: NaCl (Natrium)
+              </span>
+              <span id="selectedWavelength" class="text-xs font-mono text-slate-400">
+                λ ≈ 589 nm
+              </span>
+            </div>
+
+            <!-- Flame & Burner Visual -->
+            <div class="relative flex flex-col items-center mt-8 z-10">
+              <!-- Flame -->
+              <div class="relative w-24 h-40 flex items-end justify-center">
+                <div id="flameOuter" class="flame-outer absolute bottom-0 w-20 h-36 rounded-t-full rounded-b-[45%] bg-gradient-to-t from-amber-500 via-yellow-400 to-yellow-100/80 shadow-[0_0_50px_rgba(245,158,11,0.85)]"></div>
+                <div id="flameInner" class="flame-inner absolute bottom-1 w-10 h-20 rounded-t-full rounded-b-[45%] bg-gradient-to-t from-blue-500 via-cyan-200 to-white opacity-90"></div>
+              </div>
+              <!-- Kawat Ose -->
+              <div class="w-40 h-1.5 bg-gradient-to-r from-slate-500 via-slate-300 to-slate-600 rounded-full -mt-10 translate-x-12 rotate-[-8deg] shadow-md z-20 flex items-center">
+                <div id="sampleBead" class="w-3.5 h-3.5 rounded-full bg-amber-300 shadow-[0_0_12px_#fbbf24] -ml-1"></div>
+              </div>
+              <!-- Bunsen Tube -->
+              <div class="w-8 h-24 bg-gradient-to-r from-slate-700 via-slate-400 to-slate-800 rounded-t-sm border-t-2 border-slate-300 mt-8"></div>
+              <div class="w-28 h-5 bg-gradient-to-r from-slate-800 via-slate-600 to-slate-900 rounded-t-lg shadow-lg"></div>
+            </div>
+
+            <!-- Spectrum Bar -->
+            <div class="w-full mt-6 z-10">
+              <div class="text-[11px] text-slate-400 mb-1.5 flex justify-between">
+                <span>Posisi pada Spektrum Cahaya Tampak</span>
+                <span class="font-mono">400 nm — 700 nm</span>
+              </div>
+              <div class="relative h-3 rounded-full w-full" style="background: linear-gradient(90deg, #7c3aed 0%, #3b82f6 20%, #06b6d4 35%, #10b981 50%, #eab308 68%, #f97316 82%, #ef4444 100%);">
+                <div id="spectrumMarker" class="absolute -top-1 w-2 h-5 bg-white border border-slate-900 rounded-sm shadow-[0_0_8px_#fff] transition-all duration-500" style="left: 63%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Salt Selector + Submicroscopic Explanation -->
+          <div class="lg:col-span-7 flex flex-col justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-300 mb-3">Pilih Senyawa Garam Logam:</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <button onclick="selectFlame('Na')" id="btn-flame-Na" class="flame-btn p-3 rounded-xl border border-amber-500/60 bg-amber-500/15 hover:bg-amber-500/25 transition text-left">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-amber-300">NaCl</span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]"></span>
+                  </div>
+                  <div class="text-xs text-slate-300">Natrium (Na⁺)</div>
+                  <div class="text-[11px] text-amber-200/80">Kuning Emas</div>
+                </button>
+                <button onclick="selectFlame('K')" id="btn-flame-K" class="flame-btn p-3 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-violet-500/20 transition text-left">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-violet-300">KCl</span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-violet-400 shadow-[0_0_8px_#a78bfa]"></span>
+                  </div>
+                  <div class="text-xs text-slate-300">Kalium (K⁺)</div>
+                  <div class="text-[11px] text-violet-200/80">Ungu / Lilac</div>
+                </button>
+                <button onclick="selectFlame('Cu')" id="btn-flame-Cu" class="flame-btn p-3 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-emerald-500/20 transition text-left">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-emerald-300">CuSO₄</span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                  </div>
+                  <div class="text-xs text-slate-300">Tembaga (Cu²⁺)</div>
+                  <div class="text-[11px] text-emerald-200/80">Hijau–Biru</div>
+                </button>
+                <button onclick="selectFlame('Sr')" id="btn-flame-Sr" class="flame-btn p-3 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-rose-500/20 transition text-left">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-bold text-rose-300">SrCl₂</span>
+                    <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+                  </div>
+                  <div class="text-xs text-slate-300">Stronsium (Sr²⁺)</div>
+                  <div class="text-[11px] text-rose-200/80">Merah Crimson</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Explanation Box -->
+            <div class="bg-navy-900/90 border border-slate-700/70 rounded-xl p-4 space-y-2.5">
+              <div class="flex items-center gap-2 text-cyan-300 font-semibold text-sm">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Mengapa Muncul Warna Tersebut? (Eksitasi &amp; De-eksitasi)</span>
+              </div>
+              <p id="flameExplanation" class="text-sm text-slate-300 leading-relaxed">
+                Saat garam <strong>NaCl</strong> dipanaskan, elektron pada atom <strong>Na</strong> menyerap energi panas dan melompat ke tingkat energi lebih tinggi (<strong>eksitasi</strong>). Kondisi ini tidak stabil, sehingga elektron kembali ke tingkat energi semula (<strong>de-eksitasi</strong>) sambil memancarkan foton cahaya kuning (λ ≈ 589 nm).
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-800/70 border border-slate-700">
+                  <span class="text-cyan-400 font-semibold block mb-0.5">1. Penyerapan Energi (Eksitasi)</span>
+                  Elektron naik dari keadaan dasar (<em>ground state</em>) ke tingkat energi lebih tinggi.
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-800/70 border border-slate-700">
+                  <span class="text-emerald-400 font-semibold block mb-0.5">2. Pemancaran Foton (De-eksitasi)</span>
+                  Elektron turun kembali dan melepas energi ΔE = h·c / λ berupa warna cahaya khas.
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Pertanyaan Pemantik -->
+            <div class="bg-violet-950/25 border border-violet-500/30 rounded-xl p-4">
+              <h4 class="text-sm font-semibold text-violet-300 flex items-center gap-2 mb-3">
+                <i class="fa-solid fa-lightbulb"></i> 3 Pertanyaan Pemantik Awal (Pra-Kelas / Flipped)
+              </h4>
+              <div class="space-y-2 text-xs sm:text-sm">
+                <details class="bg-slate-900/60 border border-slate-700/70 rounded-lg p-2.5 cursor-pointer">
+                  <summary class="font-medium text-slate-200">1. Mengapa tiap unsur logam memancarkan warna nyala yang berbeda?</summary>
+                  <p class="mt-2 text-slate-400 text-xs leading-relaxed">Karena setiap unsur memiliki konfigurasi elektron dan jarak antartingkat energi (ΔE) yang unik, sehingga energi foton (panjang gelombang λ) yang dipancarkan saat de-eksitasi juga berbeda.</p>
+                </details>
+                <details class="bg-slate-900/60 border border-slate-700/70 rounded-lg p-2.5 cursor-pointer">
+                  <summary class="font-medium text-slate-200">2. Apakah warna nyala kembang api berasal dari anionnya (Cl⁻/SO₄²⁻) atau kation logamnya?</summary>
+                  <p class="mt-2 text-slate-400 text-xs leading-relaxed">Berasal dari <strong>kation logamnya</strong> (Na⁺, K⁺, Cu²⁺, Sr²⁺). Anion seperti Cl⁻ memiliki selisih energi yang berada di luar rentang cahaya tampak.</p>
+                </details>
+                <details class="bg-slate-900/60 border border-slate-700/70 rounded-lg p-2.5 cursor-pointer">
+                  <summary class="font-medium text-slate-200">3. Apakah elektron benar-benar berjalan di jalur lingkaran tetap seperti planet?</summary>
+                  <p class="mt-2 text-slate-400 text-xs leading-relaxed">Tidak! Model lintasan tetap Bohr hanya berlaku baik untuk atom hidrogen. Pada mekanika kuantum, elektron berada dalam <strong>awan probabilitas 3D (orbital)</strong>. Ayo buktikan di <strong>LOM-02</strong>!</p>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LOM-02: VIRTUAL 3D ORBITAL VIEWER ==================== -->
+    <section id="tab-lom2" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">LOM-02 • Visual-Spasial 3D</span>
+            <h2 class="text-xl sm:text-2xl font-bold mt-2">Virtual 3D Orbital Viewer (Awan Probabilitas Elektron)</h2>
+            <p class="text-sm text-slate-400 mt-1">Seret (drag) kanvas untuk memutar 360°, gunakan tombol zoom, dan bandingkan <strong>Orbit Bohr (2D)</strong> vs <strong>Awan Orbital Kuantum (3D)</strong>.</p>
+          </div>
+          <!-- Mode Toggle: Bohr vs Quantum -->
+          <div class="flex items-center gap-2 bg-navy-950 p-1.5 rounded-xl border border-slate-700 self-start">
+            <button id="modeQuantumBtn" onclick="setViewerMode('quantum')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow transition">
+              <i class="fa-solid fa-check mr-1"></i> Orbital Kuantum (3D)
+            </button>
+            <button id="modeBohrBtn" onclick="setViewerMode('bohr')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition">
+              <i class="fa-solid fa-triangle-exclamation text-amber-400 mr-1"></i> Orbit Bohr (2D)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Canvas Stage -->
+          <div class="lg:col-span-8 relative bg-navy-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+            <!-- Top Overlay Controls -->
+            <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
+              <span id="orbitalBadge" class="pointer-events-auto text-xs font-mono px-3 py-1 rounded-full bg-slate-900/85 border border-cyan-500/40 text-cyan-200 backdrop-blur">
+                Orbital: 2pz (n=2, l=1, m=0)
+              </span>
+              <div class="pointer-events-auto flex items-center gap-1.5">
+                <button onclick="zoomCanvas(1.15)" title="Zoom In" class="w-8 h-8 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="zoomCanvas(0.87)" title="Zoom Out" class="w-8 h-8 rounded-lg bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs"><i class="fa-solid fa-minus"></i></button>
+                <button onclick="toggleAxes()" id="btnAxes" title="Toggle Sumbu X-Y-Z" class="px-2.5 h-8 rounded-lg bg-cyan-600/30 border border-cyan-500/50 text-cyan-200 text-xs font-mono">XYZ</button>
+                <button onclick="toggleAutoRotate()" id="btnAutoRot" title="Auto Rotate" class="w-8 h-8 rounded-lg bg-violet-600/30 border border-violet-500/50 text-violet-200 text-xs"><i class="fa-solid fa-rotate"></i></button>
+              </div>
+            </div>
+
+            <canvas id="orbitalCanvas" class="w-full h-[380px] sm:h-[440px] block"></canvas>
+
+            <!-- Bottom Hint -->
+            <div class="px-4 py-2.5 bg-slate-900/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+              <span><i class="fa-solid fa-hand-pointer text-cyan-400 mr-1"></i> Drag untuk rotasi 360° • Warna cyan/violet menunjukkan fase gelombang ψ (+ / −)</span>
+              <span id="particleCountLabel" class="font-mono text-slate-300">2.200 titik probabilitas</span>
+            </div>
+          </div>
+
+          <!-- Right Panel: Orbital Selector & Misconception Deconstructor -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <div class="bg-navy-900/90 border border-slate-700/70 rounded-2xl p-4 space-y-3">
+              <h3 class="text-sm font-semibold text-slate-200">Pilih Bentuk Orbital 3D:</h3>
+              <div class="grid grid-cols-3 gap-2" id="orbitalButtons">
+                <button onclick="selectOrbital('1s')" data-orb="1s" class="orb-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-cyan-500/20 text-xs font-mono font-semibold transition">1s</button>
+                <button onclick="selectOrbital('2s')" data-orb="2s" class="orb-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-cyan-500/20 text-xs font-mono font-semibold transition">2s (node)</button>
+                <button onclick="selectOrbital('2px')" data-orb="2px" class="orb-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-cyan-500/20 text-xs font-mono font-semibold transition">2p<sub>x</sub></button>
+                <button onclick="selectOrbital('2py')" data-orb="2py" class="orb-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-cyan-500/20 text-xs font-mono font-semibold transition">2p<sub>y</sub></button>
+                <button onclick="selectOrbital('2pz')" data-orb="2pz" class="orb-btn py-2 px-2 rounded-xl border border-cyan-500 bg-cyan-500/20 text-cyan-200 text-xs font-mono font-semibold transition">2p<sub>z</sub></button>
+                <button onclick="selectOrbital('3dxy')" data-orb="3dxy" class="orb-btn py-2 px-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-violet-500/20 text-xs font-mono font-semibold transition">3d<sub>xy</sub></button>
+                <button onclick="selectOrbital('3dz2')" data-orb="3dz2" class="orb-btn col-span-3 py-2 px-2 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-violet-500/20 text-xs font-mono font-semibold transition">3d<sub>z²</sub> (Donat &amp; Lobus)</button>
+              </div>
+              <div id="orbitalDescription" class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+                <strong>Orbital 2p<sub>z</sub>:</strong> Berbentuk seperti balon terpilin (<em>dumbbell</em>) yang berorientasi di sepanjang sumbu <strong>Z</strong>. Memiliki 1 bidang simpul (<em>nodal plane</em>) di inti atom.
+              </div>
+            </div>
+
+            <!-- Misconception Alert Box -->
+            <div id="misconceptionBox" class="rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/25 space-y-2">
+              <div class="flex items-center gap-2 text-emerald-300 font-semibold text-sm">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span id="miscTitle">Konsep Ilmiah (Model Kuantum)</span>
+              </div>
+              <p id="miscDesc" class="text-xs text-slate-300 leading-relaxed">
+                <strong>Orbital</strong> bukan lintasan tetap 2D atau cangkang keras, melainkan <strong>daerah ruang 3D</strong> dengan kebolehjadian tertinggi (~90–95%) untuk menemukan elektron. Setiap titik mewakili lokasi yang mungkin ditempati elektron pada suatu waktu.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LOM-03: QUANTUM ADDRESS BUILDER ==================== -->
+    <section id="tab-lom3" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-2xl p-5 sm:p-6">
+        <div class="mb-5">
+          <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">LOM-03 • Submikroskopik ↔ Simbolik</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-2">Quantum Address Builder &amp; Escape Room</h2>
+          <p class="text-sm text-slate-400 mt-1">Atur keempat bilangan kuantum (<strong>n, l, m, s</strong>) untuk menyusun alamat elektron. Sistem akan memvalidasi aturan matematis secara <em>real-time</em>.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Sliders Controls -->
+          <div class="lg:col-span-5 bg-navy-900/90 border border-slate-700/70 rounded-2xl p-5 space-y-5">
+            <!-- n -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-sm font-semibold text-cyan-300">n — Bilangan Kuantum Utama (Kulit)</label>
+                <span id="val-n" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200">2</span>
+              </div>
+              <input type="range" id="slider-n" min="1" max="4" step="1" value="2" oninput="updateQuantumBuilder()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1"><span>1 (K)</span><span>2 (L)</span><span>3 (M)</span><span>4 (N)</span></div>
+            </div>
+
+            <!-- l -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-sm font-semibold text-violet-300">l — Azimut (Subkulit / Bentuk)</label>
+                <span id="val-l" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-violet-500/20 text-violet-200">1 (p)</span>
+              </div>
+              <input type="range" id="slider-l" min="0" max="3" step="1" value="1" oninput="updateQuantumBuilder()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1"><span>0 (s)</span><span>1 (p)</span><span>2 (d)</span><span>3 (f)</span></div>
+            </div>
+
+            <!-- m -->
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <label class="text-sm font-semibold text-emerald-300">m — Magnetik (Orientasi Ruang)</label>
+                <span id="val-m" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">0</span>
+              </div>
+              <input type="range" id="slider-m" min="-3" max="3" step="1" value="0" oninput="updateQuantumBuilder()" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono mt-1"><span>-3</span><span>-2</span><span>-1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></div>
+            </div>
+
+            <!-- s -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label class="text-sm font-semibold text-amber-300">s — Spin (Arah Rotasi)</label>
+                <span id="val-s" class="font-mono text-sm font-bold px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-200">+½ (↑)</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setSpin(0.5)" id="btn-spin-up" class="py-2 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-200 text-sm font-mono font-bold transition">+½ (↑)</button>
+                <button onclick="setSpin(-0.5)" id="btn-spin-down" class="py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 text-sm font-mono font-bold transition">-½ (↓)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Validation & Preview -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <!-- Status Banner -->
+            <div id="qbStatusCard" class="rounded-2xl p-5 border border-emerald-500/40 bg-emerald-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 text-emerald-300 text-xs font-mono uppercase tracking-wider mb-1">
+                  <i id="qbStatusIcon" class="fa-solid fa-circle-check"></i>
+                  <span id="qbStatusText">Kombinasi Bilangan Kuantum VALID</span>
+                </div>
+                <div id="qbOrbitalTitle" class="text-3xl font-extrabold text-white font-mono">2p</div>
+                <p id="qbStatusDesc" class="text-xs text-slate-300 mt-1">Aturan terpenuhi: 0 ≤ l ≤ n−1 dan −l ≤ m ≤ +l.</p>
+              </div>
+              <!-- Mini Orbital Preview Canvas -->
+              <div class="w-28 h-28 rounded-xl bg-navy-950 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center">
+                <canvas id="miniOrbitalCanvas" width="112" height="112"></canvas>
+              </div>
+            </div>
+
+            <!-- Orbital Box Diagram -->
+            <div class="bg-navy-900/90 border border-slate-700/70 rounded-2xl p-5">
+              <div class="text-xs font-semibold text-slate-400 mb-3 flex justify-between">
+                <span>Diagram Kotak Orbital (Subkulit <span id="qbSubshellLabel" class="text-white font-mono">2p</span>)</span>
+                <span class="font-mono text-cyan-300">Aturan Hund &amp; Pauli</span>
+              </div>
+              <div id="orbitalBoxContainer" class="flex flex-wrap items-center gap-3">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Quantum Escape Room Missions -->
+            <div class="bg-navy-900/90 border border-violet-500/35 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-violet-300 flex items-center gap-2">
+                  <i class="fa-solid fa-key"></i> Misi Kolaboratif: Quantum Escape Room
+                </h3>
+                <span id="escapeScoreBadge" class="text-xs font-mono px-2.5 py-1 rounded-full bg-violet-500/20 border border-violet-500/40 text-violet-200">
+                  Skor: 0 / 3
+                </span>
+              </div>
+              <div class="space-y-2.5" id="escapeMissions">
+                <!-- Mission 1 -->
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs text-slate-300">
+                    <span class="font-bold text-cyan-300">Misi 1:</span> Susun alamat elektron terakhir dari <strong><sub>3</sub>Li</strong> (1s² <strong>2s¹</strong>).
+                  </div>
+                  <button onclick="checkMission(0)" id="mission-btn-0" class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/40 text-cyan-200 text-xs font-semibold transition">
+                    Cek Alamat
+                  </button>
+                </div>
+                <!-- Mission 2 -->
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs text-slate-300">
+                    <span class="font-bold text-violet-300">Misi 2:</span> Susun alamat elektron pada subkulit <strong>3p</strong> dengan orientasi <strong>m = +1</strong> dan spin <strong>+½</strong>.
+                  </div>
+                  <button onclick="checkMission(1)" id="mission-btn-1" class="shrink-0 px-3 py-1.5 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 text-xs font-semibold transition">
+                    Cek Alamat
+                  </button>
+                </div>
+                <!-- Mission 3 -->
+                <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="text-xs text-slate-300">
+                    <span class="font-bold text-emerald-300">Misi 3:</span> Susun alamat elektron pada subkulit <strong>3d</strong> dengan <strong>m = 0</strong> dan spin <strong>−½</strong>.
+                  </div>
+                  <button onclick="checkMission(2)" id="mission-btn-2" class="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-xs font-semibold transition">
+                    Cek Alamat
+                  </button>
+                </div>
+              </div>
+              <div id="missionFeedback" class="text-xs min-h-[18px] text-slate-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LOM-04: TWO-TIER DIAGNOSTIC QUIZ ==================== -->
+    <section id="tab-lom4" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-2xl p-5 sm:p-6">
+        <div class="mb-5">
+          <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">LOM-04 • Evaluasi &amp; Deteksi Miskonsepsi</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-2">Two-Tier Diagnostic Quiz (Kuis Diagnostik Bertingkat Dua)</h2>
+          <p class="text-sm text-slate-400 mt-1">Setiap soal memiliki <strong>Tingkat 1 (Jawaban Konsep)</strong> dan <strong>Tingkat 2 (Alasan Ilmiah)</strong> untuk memetakan pemahaman sekaligus mendeteksi miskonsepsi.</p>
+        </div>
+
+        <div id="quizContainer" class="space-y-5"></div>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <button onclick="gradeQuiz()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-violet-600 hover:from-cyan-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/20 transition flex items-center gap-2">
+            <i class="fa-solid fa-check-double"></i> Periksa &amp; Diagnosa Hasil
+          </button>
+          <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Kuis
+          </button>
+        </div>
+
+        <!-- Quiz Result Summary -->
+        <div id="quizResultBox" class="hidden mt-6 rounded-2xl p-5 border border-slate-700 bg-navy-950/90 space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB PENYUSUN & RANCANGAN SOLUSI ==================== -->
+    <section id="tab-about" class="tab-panel hidden space-y-6">
+      <div class="glass rounded-2xl p-5 sm:p-6 space-y-6">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Tentang Proyek &amp; Tim Pengembang</span>
+          <h2 class="text-xl sm:text-2xl font-bold mt-2">Penyusun &amp; Rancangan Solusi Pembelajaran Kreatif</h2>
+          <p class="text-sm text-slate-400 mt-1">Berdasarkan dokumen <em>Analisis_dan_Solusi_Pembelajaran_Kreatif_Struktur_Atom.docx</em> (Kimia SMA Fase E).</p>
+        </div>
+
+        <!-- Tim Penyusun -->
+        <div>
+          <h3 class="text-sm font-bold text-cyan-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-users"></i> Daftar Penyusun
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-700/80 hover:border-cyan-500/50 transition">
+              <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold text-sm mb-2">1</div>
+              <div class="font-bold text-sm text-white">Annida Fadlila Hanan</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">27105260499</div>
+            </div>
+            <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-700/80 hover:border-violet-500/50 transition">
+              <div class="w-8 h-8 rounded-lg bg-violet-500/20 text-violet-300 flex items-center justify-center font-bold text-sm mb-2">2</div>
+              <div class="font-bold text-sm text-white">Farikhah Coretta</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">27105260640</div>
+            </div>
+            <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center font-bold text-sm mb-2">3</div>
+              <div class="font-bold text-sm text-white">Khoirur Rohmaniatush Sholihah</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">27105260333</div>
+            </div>
+            <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-700/80 hover:border-amber-500/50 transition">
+              <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold text-sm mb-2">4</div>
+              <div class="font-bold text-sm text-white">Nur Hikmah</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">27105260468</div>
+            </div>
+            <div class="p-4 rounded-xl bg-navy-900/90 border border-slate-700/80 hover:border-rose-500/50 transition">
+              <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold text-sm mb-2">5</div>
+              <div class="font-bold text-sm text-white">Retno Anggiyah</div>
+              <div class="text-xs font-mono text-slate-400 mt-1">27105260479</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Pilar Desain Pembelajaran -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/30 space-y-2">
+            <div class="font-bold text-cyan-300 flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-layer-group"></i> Learning Object Material (LOM)
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+              <li><strong>LOM-01:</strong> Video/Simulasi Uji Nyala Garam Logam</li>
+              <li><strong>LOM-02:</strong> Virtual 3D Orbital Viewer (s, p, d)</li>
+              <li><strong>LOM-03:</strong> Quantum Address Builder &amp; Escape Room</li>
+              <li><strong>LOM-04:</strong> Two-Tier Diagnostic Quiz otomatis</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-violet-500/30 space-y-2">
+            <div class="font-bold text-violet-300 flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-route"></i> Delivery System (Flipped-POE)
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+              <li><strong>Pra-Kelas (15'):</strong> Eksplorasi LOM-01 &amp; pemantik awal</li>
+              <li><strong>Inti (2×45'):</strong> <em>Predict–Observe–Explain–Elaborate</em> menggunakan LOM-02 &amp; LOM-03</li>
+              <li><strong>Pasca-Kelas (20'):</strong> Evaluasi &amp; remediasi LOM-04</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/80 border border-emerald-500/30 space-y-2">
+            <div class="font-bold text-emerald-300 flex items-center gap-2 text-sm">
+              <i class="fa-solid fa-people-arrows"></i> Interacting (Moore's Framework)
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+              <li><strong>Murid–Materi:</strong> Manipulasi slider n, l, m, s &amp; rotasi 3D</li>
+              <li><strong>Murid–Murid:</strong> Misi tim <em>Quantum Escape Room</em></li>
+              <li><strong>Murid–Guru:</strong> <em>Probing questions</em> &amp; bimbingan diagnostik</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 py-6 border-t border-slate-800/80 mt-6 text-center text-xs text-slate-400 space-y-1.5">
+    <p class="font-semibold text-slate-300">QUANTUM-EXPLORE 3D — Prototipe Media Pembelajaran Kimia SMA Fase E</p>
+    <p>Penyusun: 1. Annida Fadlila Hanan (27105260499) • 2. Farikhah Coretta (27105260640) • 3. Khoirur Rohmaniatush Sholihah (27105260333) • 4. Nur Hikmah (27105260468) • 5. Retno Anggiyah (27105260479)</p>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // ===================== TAB NAVIGATION =====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 shadow-sm shadow-cyan-500/20';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent';
+        }
+      });
+
+      if (tabId === 'lom2') {
+        resizeOrbitalCanvas();
+      }
+      if (tabId === 'lom3') {
+        updateQuantumBuilder();
+      }
+    }
+
+    // ===================== LOM-01: FLAME TEST =====================
+    const flameData = {
+      Na: {
+        label: 'Sampel: NaCl (Natrium)',
+        wavelength: 'λ ≈ 589 nm',
+        markerLeft: '63%',
+        glow: '#f59e0b',
+        outerGrad: 'linear-gradient(to top, #d97706, #facc15, rgba(254,249,195,0.85))',
+        shadow: '0 0 55px rgba(245,158,11,0.9)',
+        bead: '#fbbf24',
+        badgeClass: 'text-xs font-mono px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200',
+        explanation: 'Saat garam <strong>NaCl</strong> dipanaskan, elektron pada atom <strong>Na</strong> menyerap energi panas dan melompat ke tingkat energi lebih tinggi (<strong>eksitasi</strong>). Saat kembali ke keadaan dasar (<strong>de-eksitasi</strong>), dipancarkan foton cahaya <strong>kuning emas</strong> (λ ≈ 589 nm).'
+      },
+      K: {
+        label: 'Sampel: KCl (Kalium)',
+        wavelength: 'λ ≈ 404–410 nm',
+        markerLeft: '6%',
+        glow: '#a78bfa',
+        outerGrad: 'linear-gradient(to top, #7c3aed, #c084fc, rgba(243,232,255,0.88))',
+        shadow: '0 0 55px rgba(167,139,250,0.9)',
+        bead: '#c084fc',
+        badgeClass: 'text-xs font-mono px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200',
+        explanation: 'Pemanasan <strong>KCl</strong> mengeksitasi elektron valensi atom <strong>K</strong>. Energi de-eksitasi yang dilepaskan relatif besar sehingga memancarkan foton berpanjang gelombang pendek berupa nyala <strong>ungu muda (lilac)</strong>.'
+      },
+      Cu: {
+        label: 'Sampel: CuSO₄ (Tembaga)',
+        wavelength: 'λ ≈ 505–530 nm',
+        markerLeft: '43%',
+        glow: '#10b981',
+        outerGrad: 'linear-gradient(to top, #0891b2, #10b981, rgba(167,243,208,0.88))',
+        shadow: '0 0 55px rgba(16,185,129,0.9)',
+        bead: '#34d399',
+        badgeClass: 'text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200',
+        explanation: 'Ion logam transisi <strong>Cu²⁺</strong> pada <strong>CuSO₄</strong> memiliki transisi energi di daerah spektrum hijau hingga biru-kehijauan, menghasilkan nyala api <strong>hijau-biru</strong> yang ikonik.'
+      },
+      Sr: {
+        label: 'Sampel: SrCl₂ (Stronsium)',
+        wavelength: 'λ ≈ 650–680 nm',
+        markerLeft: '88%',
+        glow: '#f43f5e',
+        outerGrad: 'linear-gradient(to top, #be123c, #f43f5e, rgba(254,205,211,0.88))',
+        shadow: '0 0 55px rgba(244,63,94,0.9)',
+        bead: '#fb7185',
+        badgeClass: 'text-xs font-mono px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200',
+        explanation: 'Garam <strong>SrCl₂</strong> sering digunakan pada kembang api merah. Elektron atom <strong>Sr</strong> memancarkan foton berenergi lebih rendah (panjang gelombang panjang) yang tampak sebagai warna <strong>merah crimson</strong>.'
+      }
+    };
+
+    function selectFlame(key) {
+      const d = flameData[key];
+      document.getElementById('selectedSaltLabel').textContent = d.label;
+      document.getElementById('selectedSaltLabel').className = d.badgeClass;
+      document.getElementById('selectedWavelength').textContent = d.wavelength;
+      document.getElementById('flameGlow').style.background = d.glow;
+      const outer = document.getElementById('flameOuter');
+      outer.style.background = d.outerGrad;
+      outer.style.boxShadow = d.shadow;
+      const bead = document.getElementById('sampleBead');
+      bead.style.background = d.bead;
+      bead.style.boxShadow = `0 0 12px ${d.bead}`;
+      document.getElementById('spectrumMarker').style.left = d.markerLeft;
+      document.getElementById('flameExplanation').innerHTML = d.explanation;
+
+      document.querySelectorAll('.flame-btn').forEach(b => {
+        b.classList.remove('border-amber-500/60', 'bg-amber-500/15', 'border-violet-500/60', 'bg-violet-500/15', 'border-emerald-500/60', 'bg-emerald-500/15', 'border-rose-500/60', 'bg-rose-500/15');
+        b.classList.add('border-slate-700', 'bg-slate-800/60');
+      });
+      const active = document.getElementById('btn-flame-' + key);
+      active.classList.remove('border-slate-700', 'bg-slate-800/60');
+      const colorMap = { Na: ['border-amber-500/60', 'bg-amber-500/15'], K: ['border-violet-500/60', 'bg-violet-500/15'], Cu: ['border-emerald-500/60', 'bg-emerald-500/15'], Sr: ['border-rose-500/60', 'bg-rose-500/15'] };
+      active.classList.add(...colorMap[key]);
+    }
+
+    // ===================== LOM-02: 3D ORBITAL VIEWER =====================
+    const canvas = document.getElementById('orbitalCanvas');
+    const ctx = canvas.getContext('2d');
+    let currentOrbital = '2pz';
+    let viewerMode = 'quantum'; // 'quantum' | 'bohr'
+    let showAxes = true;
+    let autoRotate = true;
+    let rotX = 0.45, rotY = 0.6;
+    let zoom = 1.0;
+    let isDragging = false, lastX = 0, lastY = 0;
+    let points = [];
+
+    const orbitalMeta = {
+      '1s': { label: 'Orbital: 1s (n=1, l=0, m=0)', desc: '<strong>Orbital 1s:</strong> Berbentuk bola simetris di sekitar inti atom. Kerapatan titik tertinggi berada paling dekat dengan inti.' },
+      '2s': { label: 'Orbital: 2s (n=2, l=0, m=0)', desc: '<strong>Orbital 2s:</strong> Berbentuk bola lebih besar dengan <strong>1 node radial</strong> (daerah kosong tempat probabilitas menemukan elektron = 0).' },
+      '2px': { label: 'Orbital: 2pₓ (n=2, l=1, m=±1)', desc: '<strong>Orbital 2p<sub>x</sub>:</strong> Berbentuk balon terpilin (<em>dumbbell</em>) yang berorientasi sepanjang sumbu <strong>X</strong>.' },
+      '2py': { label: 'Orbital: 2pᵧ (n=2, l=1, m=±1)', desc: '<strong>Orbital 2p<sub>y</sub>:</strong> Berbentuk balon terpilin (<em>dumbbell</em>) yang berorientasi sepanjang sumbu <strong>Y</strong>.' },
+      '2pz': { label: 'Orbital: 2p₂ (n=2, l=1, m=0)', desc: '<strong>Orbital 2p<sub>z</sub>:</strong> Berbentuk balon terpilin (<em>dumbbell</em>) yang berorientasi sepanjang sumbu <strong>Z</strong>.' },
+      '3dxy': { label: 'Orbital: 3dₓᵧ (n=3, l=2, m=±2)', desc: '<strong>Orbital 3d<sub>xy</sub>:</strong> Berbentuk daun semanggi dengan 4 lobus di antara sumbu <strong>X</strong> dan <strong>Y</strong>.' },
+      '3dz2': { label: 'Orbital: 3d₂² (n=3, l=2, m=0)', desc: '<strong>Orbital 3d<sub>z²</sub>:</strong> Memiliki 2 lobus utama sepanjang sumbu <strong>Z</strong> dan 1 cincin donat (<em>torus</em>) di bidang XY.' }
+    };
+
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+
+    function generateOrbitalPoints(type, count = 2200) {
+      const pts = [];
+      let attempts = 0;
+      while (pts.length < count && attempts < count * 40) {
+        attempts++;
+        if (type === '1s') {
+          const x = randNormal() * 0.42;
+          const y = randNormal() * 0.42;
+          const z = randNormal() * 0.42;
+          pts.push({ x, y, z, sign: 1 });
+        } else if (type === '2s') {
+          const isInner = Math.random() < 0.25;
+          const r = isInner ? Math.abs(randNormal()) * 0.18 : 0.68 + randNormal() * 0.14;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          pts.push({
+            x: r * Math.sin(phi) * Math.cos(theta),
+            y: r * Math.sin(phi) * Math.sin(theta),
+            z: r * Math.cos(phi),
+            sign: isInner ? 1 : -1
+          });
+        } else if (type === '2px' || type === '2py' || type === '2pz') {
+          const sign = Math.random() < 0.5 ? 1 : -1;
+          const lobeDist = 0.55 + randNormal() * 0.18;
+          const spread = 0.24 * (0.5 + 0.5 * Math.random());
+          let a = sign * Math.max(0.08, lobeDist);
+          let b = randNormal() * spread;
+          let c = randNormal() * spread;
+          if (type === '2px') pts.push({ x: a, y: b, z: c, sign });
+          if (type === '2py') pts.push({ x: b, y: a, z: c, sign });
+          if (type === '2pz') pts.push({ x: b, y: c, z: a, sign });
+        } else if (type === '3dxy') {
+          const q = Math.floor(Math.random() * 4);
+          const sx = (q === 0 || q === 3) ? 1 : -1;
+          const sy = (q === 0 || q === 1) ? 1 : -1;
+          const r = 0.68 + randNormal() * 0.18;
+          const ang = (q * Math.PI / 2) + Math.PI / 4 + randNormal() * 0.22;
+          pts.push({
+            x: r * Math.cos(ang),
+            y: r * Math.sin(ang),
+            z: randNormal() * 0.12,
+            sign: sx * sy
+          });
+        } else if (type === '3dz2') {
+          if (Math.random() < 0.68) {
+            const sign = Math.random() < 0.5 ? 1 : -1;
+            const z = sign * (0.58 + randNormal() * 0.16);
+            const r = Math.abs(randNormal()) * 0.2;
+            const t = Math.random() * Math.PI * 2;
+            pts.push({ x: r * Math.cos(t), y: r * Math.sin(t), z, sign: 1 });
+          } else {
+            const r = 0.62 + randNormal() * 0.11;
+            const t = Math.random() * Math.PI * 2;
+            pts.push({ x: r * Math.cos(t), y: r * Math.sin(t), z: randNormal() * 0.09, sign: -1 });
+          }
+        }
+      }
+      return pts;
+    }
+
+    function project3D(x, y, z, w, h, scale) {
+      // Rotate Y then X
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 3.2;
+      const factor = fov / (fov + z2 + 1.5);
+      return {
+        sx: w / 2 + x1 * scale * factor,
+        sy: h / 2 - y2 * scale * factor,
+        depth: z2,
+        factor
+      };
+    }
+
+    function resizeOrbitalCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    let bohrAngle = 0;
+    function drawOrbitalFrame() {
+      const w = canvas.width / window.devicePixelRatio;
+      const h = canvas.height / window.devicePixelRatio;
+      if (w === 0 || h === 0) {
+        requestAnimationFrame(drawOrbitalFrame);
+        return;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const scale = Math.min(w, h) * 0.62 * zoom;
+
+      if (autoRotate && !isDragging) {
+        rotY += 0.005;
+      }
+
+      if (viewerMode === 'bohr') {
+        // 2D Bohr Model (Misconception Comparison)
+        bohrAngle += 0.025;
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+
+        // Draw rings
+        [0.28, 0.52, 0.76].forEach((r, idx) => {
+          ctx.beginPath();
+          ctx.arc(0, 0, r * Math.min(w, h) * 0.45 * zoom, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Orbiting electron dot
+          const ea = bohrAngle * (1.8 - idx * 0.45) + idx * 2;
+          const ex = Math.cos(ea) * r * Math.min(w, h) * 0.45 * zoom;
+          const ey = Math.sin(ea) * r * Math.min(w, h) * 0.45 * zoom;
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.arc(ex, ey, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = '#38bdf8';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+
+        // Nucleus
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+', 0, 0);
+        ctx.restore();
+      } else {
+        // Axes
+        if (showAxes) {
+          const axes = [
+            { x: 1.05, y: 0, z: 0, color: '#f43f5e', label: 'X' },
+            { x: 0, y: 1.05, z: 0, color: '#10b981', label: 'Y' },
+            { x: 0, y: 0, z: 1.05, color: '#38bdf8', label: 'Z' }
+          ];
+          const origin = project3D(0, 0, 0, w, h, scale);
+          axes.forEach(ax => {
+            const pPos = project3D(ax.x, ax.y, ax.z, w, h, scale);
+            const pNeg = project3D(-ax.x, -ax.y, -ax.z, w, h, scale);
+            ctx.beginPath();
+            ctx.moveTo(pNeg.sx, pNeg.sy);
+            ctx.lineTo(pPos.sx, pPos.sy);
+            ctx.strokeStyle = ax.color + '80';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+            ctx.fillStyle = ax.color;
+            ctx.font = 'bold 12px JetBrains Mono';
+            ctx.fillText(ax.label, pPos.sx + 6, pPos.sy + 4);
+          });
+        }
+
+        // Draw probability cloud points
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          const proj = project3D(p.x, p.y, p.z, w, h, scale);
+          const alpha = Math.max(0.12, Math.min(0.88, 0.78 - proj.depth * 0.35));
+          const rad = Math.max(1.1, 2.2 * proj.factor);
+          ctx.fillStyle = p.sign > 0
+            ? `rgba(6, 182, 212, ${alpha})`
+            : `rgba(139, 92, 246, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(proj.sx, proj.sy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Nucleus glow
+        const nuc = project3D(0, 0, 0, w, h, scale);
+        ctx.beginPath();
+        ctx.arc(nuc.sx, nuc.sy, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#fbbf24';
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      requestAnimationFrame(drawOrbitalFrame);
+    }
+
+    function selectOrbital(type) {
+      currentOrbital = type;
+      points = generateOrbitalPoints(type, 2200);
+      document.getElementById('orbitalBadge').textContent = orbitalMeta[type].label;
+      document.getElementById('orbitalDescription').innerHTML = orbitalMeta[type].desc;
+      document.querySelectorAll('.orb-btn').forEach(btn => {
+        if (btn.dataset.orb === type) {
+          btn.classList.add('border-cyan-500', 'bg-cyan-500/20', 'text-cyan-200');
+          btn.classList.remove('border-slate-700', 'bg-slate-800/60');
+        } else {
+          btn.classList.remove('border-cyan-500', 'bg-cyan-500/20', 'text-cyan-200');
+          btn.classList.add('border-slate-700', 'bg-slate-800/60');
+        }
+      });
+    }
+
+    function setViewerMode(mode) {
+      viewerMode = mode;
+      const qb = document.getElementById('modeQuantumBtn');
+      const bb = document.getElementById('modeBohrBtn');
+      const box = document.getElementById('misconceptionBox');
+      const title = document.getElementById('miscTitle');
+      const desc = document.getElementById('miscDesc');
+
+      if (mode === 'quantum') {
+        qb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow transition';
+        bb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+        box.className = 'rounded-2xl p-4 border border-emerald-500/40 bg-emerald-950/25 space-y-2';
+        title.className = 'text-emerald-300';
+        title.textContent = 'Konsep Ilmiah (Model Kuantum)';
+        desc.innerHTML = '<strong>Orbital</strong> bukan lintasan tetap 2D atau cangkang keras, melainkan <strong>daerah ruang 3D</strong> dengan kebolehjadian tertinggi (~90–95%) menemukan elektron.';
+      } else {
+        bb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-white shadow transition';
+        qb.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-slate-800 transition';
+        box.className = 'rounded-2xl p-4 border border-amber-500/40 bg-amber-950/25 space-y-2';
+        title.className = 'text-amber-300';
+        title.textContent = 'Peringatan Miskonsepsi (Model Orbit Bohr)';
+        desc.innerHTML = 'Model <strong>orbit 2D</strong> sering disalahpahami sebagai lintasan pasti seperti planet mengelilingi matahari. Model ini tetap relevan untuk spektrum hidrogen, namun gagal menjelaskan atom berelektron banyak.';
+      }
+    }
+
+    function zoomCanvas(factor) {
+      zoom = Math.max(0.55, Math.min(2.0, zoom * factor));
+    }
+    function toggleAxes() {
+      showAxes = !showAxes;
+      document.getElementById('btnAxes').className = showAxes
+        ? 'px-2.5 h-8 rounded-lg bg-cyan-600/30 border border-cyan-500/50 text-cyan-200 text-xs font-mono'
+        : 'px-2.5 h-8 rounded-lg bg-slate-900/85 border border-slate-700 text-slate-400 text-xs font-mono';
+    }
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+      document.getElementById('btnAutoRot').className = autoRotate
+        ? 'w-8 h-8 rounded-lg bg-violet-600/30 border border-violet-500/50 text-violet-200 text-xs'
+        : 'w-8 h-8 rounded-lg bg-slate-900/85 border border-slate-700 text-slate-400 text-xs';
+    }
+
+    // Drag interactions
+    canvas.addEventListener('pointerdown', e => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      rotY += (e.clientX - lastX) * 0.01;
+      rotX += (e.clientY - lastY) * 0.01;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    canvas.addEventListener('pointerup', () => { isDragging = false; });
+
+    // ===================== LOM-03: QUANTUM ADDRESS BUILDER =====================
+    let qSpin = 0.5;
+    const subshellNames = ['s', 'p', 'd', 'f'];
+    const missionDone = [false, false, false];
+
+    function setSpin(s) {
+      qSpin = s;
+      document.getElementById('val-s').textContent = s > 0 ? '+½ (↑)' : '−½ (↓)';
+      document.getElementById('btn-spin-up').className = s > 0
+        ? 'py-2 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-200 text-sm font-mono font-bold transition'
+        : 'py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 text-sm font-mono font-bold transition';
+      document.getElementById('btn-spin-down').className = s < 0
+        ? 'py-2 rounded-xl border border-amber-400 bg-amber-500/20 text-amber-200 text-sm font-mono font-bold transition'
+        : 'py-2 rounded-xl border border-slate-700 bg-slate-800/70 text-slate-300 text-sm font-mono font-bold transition';
+      updateQuantumBuilder();
+    }
+
+    function drawMiniOrbital(valid, l) {
+      const mc = document.getElementById('miniOrbitalCanvas');
+      const mctx = mc.getContext('2d');
+      mctx.clearRect(0, 0, mc.width, mc.height);
+      const cx = mc.width / 2, cy = mc.height / 2;
+
+      if (!valid) {
+        mctx.strokeStyle = '#f43f5e';
+        mctx.lineWidth = 4;
+        mctx.beginPath();
+        mctx.moveTo(cx - 18, cy - 18); mctx.lineTo(cx + 18, cy + 18);
+        mctx.moveTo(cx + 18, cy - 18); mctx.lineTo(cx - 18, cy + 18);
+        mctx.stroke();
+        return;
+      }
+
+      if (l === 0) {
+        mctx.fillStyle = 'rgba(6, 182, 212, 0.35)';
+        mctx.strokeStyle = '#06b6d4';
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        mctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        mctx.fill(); mctx.stroke();
+      } else if (l === 1) {
+        mctx.fillStyle = 'rgba(6, 182, 212, 0.38)';
+        mctx.strokeStyle = '#06b6d4';
+        mctx.beginPath(); mctx.ellipse(cx, cy - 20, 14, 20, 0, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        mctx.fillStyle = 'rgba(139, 92, 246, 0.38)';
+        mctx.strokeStyle = '#8b5cf6';
+        mctx.beginPath(); mctx.ellipse(cx, cy + 20, 14, 20, 0, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+      } else {
+        for (let i = 0; i < 4; i++) {
+          const ang = i * Math.PI / 2 + Math.PI / 4;
+          mctx.fillStyle = i % 2 === 0 ? 'rgba(6, 182, 212, 0.35)' : 'rgba(139, 92, 246, 0.35)';
+          mctx.strokeStyle = i % 2 === 0 ? '#06b6d4' : '#8b5cf6';
+          mctx.beginPath();
+          mctx.ellipse(cx + Math.cos(ang) * 20, cy + Math.sin(ang) * 20, 10, 16, ang + Math.PI / 2, 0, Math.PI * 2);
+          mctx.fill(); mctx.stroke();
+        }
+      }
+      mctx.fillStyle = '#fbbf24';
+      mctx.beginPath(); mctx.arc(cx, cy, 3, 0, Math.PI * 2); mctx.fill();
+    }
+
+    function updateQuantumBuilder() {
+      const n = parseInt(document.getElementById('slider-n').value);
+      const l = parseInt(document.getElementById('slider-l').value);
+      const m = parseInt(document.getElementById('slider-m').value);
+
+      document.getElementById('val-n').textContent = n;
+      document.getElementById('val-l').textContent = `${l} (${subshellNames[l]})`;
+      document.getElementById('val-m').textContent = m > 0 ? `+${m}` : m;
+
+      const card = document.getElementById('qbStatusCard');
+      const icon = document.getElementById('qbStatusIcon');
+      const text = document.getElementById('qbStatusText');
+      const title = document.getElementById('qbOrbitalTitle');
+      const desc = document.getElementById('qbStatusDesc');
+      const boxContainer = document.getElementById('orbitalBoxContainer');
+
+      let valid = true;
+      let errMsg = '';
+      if (l >= n) {
+        valid = false;
+        errMsg = `Kombinasi terlarang! Untuk n = ${n}, nilai l maksimal adalah ${n - 1} (aturan: 0 ≤ l ≤ n − 1).`;
+      } else if (Math.abs(m) > l) {
+        valid = false;
+        errMsg = `Kombinasi terlarang! Untuk subkulit l = ${l} (${subshellNames[l]}), rentang m yang diizinkan adalah −${l} hingga +${l}.`;
+      }
+
+      if (!valid) {
+        card.className = 'rounded-2xl p-5 border border-rose-500/60 bg-rose-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        icon.className = 'fa-solid fa-triangle-exclamation text-rose-400';
+        text.className = 'text-rose-300';
+        text.textContent = 'Kombinasi Bilangan Kuantum TERLARANG';
+        title.textContent = `${n}${subshellNames[l]} (?)`;
+        desc.textContent = errMsg;
+        document.getElementById('qbSubshellLabel').textContent = '—';
+        boxContainer.innerHTML = `<span class="text-xs text-rose-300"><i class="fa-solid fa-ban mr-1"></i>Perbaiki nilai l atau m untuk menampilkan diagram kotak orbital.</span>`;
+        drawMiniOrbital(false, l);
+      } else {
+        card.className = 'rounded-2xl p-5 border border-emerald-500/40 bg-emerald-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+        text.className = 'text-emerald-300';
+        text.textContent = 'Kombinasi Bilangan Kuantum VALID';
+        title.textContent = `${n}${subshellNames[l]}`;
+        desc.textContent = `Alamat lengkap: (n=${n}, l=${l}, m=${m > 0 ? '+' + m : m}, s=${qSpin > 0 ? '+½' : '−½'}).`;
+        document.getElementById('qbSubshellLabel').textContent = `${n}${subshellNames[l]}`;
+
+        let boxes = '';
+        for (let k = -l; k <= l; k++) {
+          const isSelected = k === m;
+          const kLabel = k > 0 ? `+${k}` : `${k}`;
+          boxes += `
+            <div class="flex flex-col items-center gap-1">
+              <div class="w-12 h-12 rounded-xl border-2 flex items-center justify-center text-xl font-bold ${isSelected ? 'border-cyan-400 bg-cyan-500/20 text-amber-300 shadow-[0_0_12px_rgba(6,182,212,0.4)]' : 'border-slate-700 bg-slate-950 text-slate-600'}">
+                ${isSelected ? (qSpin > 0 ? '↑' : '↓') : ''}
+              </div>
+              <span class="text-[11px] font-mono ${isSelected ? 'text-cyan-300 font-bold' : 'text-slate-500'}">${kLabel}</span>
+            </div>
+          `;
+        }
+        boxContainer.innerHTML = boxes;
+        drawMiniOrbital(true, l);
+      }
+    }
+
+    function checkMission(idx) {
+      const n = parseInt(document.getElementById('slider-n').value);
+      const l = parseInt(document.getElementById('slider-l').value);
+      const m = parseInt(document.getElementById('slider-m').value);
+      const fb = document.getElementById('missionFeedback');
+
+      const targets = [
+        { n: 2, l: 0, m: 0, s: 0.5, msg: 'Benar! Elektron terakhir ₃Li (2s¹) memiliki alamat (2, 0, 0, +½).' },
+        { n: 3, l: 1, m: 1, s: 0.5, msg: 'Tepat sekali! Subkulit 3p dengan m=+1 dan spin +½ terverifikasi (3, 1, +1, +½).' },
+        { n: 3, l: 2, m: 0, s: -0.5, msg: 'Luar biasa! Alamat (3, 2, 0, −½) sesuai dengan subkulit 3d!' }
+      ];
+      const t = targets[idx];
+      if (n === t.n && l === t.l && m === t.m && qSpin === t.s) {
+        missionDone[idx] = true;
+        fb.innerHTML = `<span class="text-emerald-300"><i class="fa-solid fa-circle-check mr-1"></i>${t.msg}</span>`;
+        const btn = document.getElementById('mission-btn-' + idx);
+        btn.textContent = 'Selesai ✓';
+        btn.className = 'shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600/30 border border-emerald-500 text-emerald-200 text-xs font-semibold';
+      } else {
+        fb.innerHTML = `<span class="text-amber-300"><i class="fa-solid fa-circle-info mr-1"></i>Belum tepat. Atur slider n, l, m, dan tombol spin s sesuai petunjuk Misi ${idx + 1}.</span>`;
+      }
+      const score = missionDone.filter(Boolean).length;
+      document.getElementById('escapeScoreBadge').textContent = `Skor: ${score} / 3`;
+    }
+
+    // ===================== LOM-04: TWO-TIER DIAGNOSTIC QUIZ =====================
+    const quizData = [
+      {
+        q: '1. Manakah pernyataan yang PALING TEPAT menjelaskan pengertian "orbital" dalam model atom mekanika kuantum?',
+        tier1: [
+          'Lintasan melingkar tetap tempat elektron mengelilingi inti seperti planet.',
+          'Daerah ruang tiga dimensi dengan kebolehjadian tertinggi (~90–95%) menemukan elektron.',
+          'Cangkang keras berbentuk bola tempat elektron dikurung rapat.'
+        ],
+        correct1: 1,
+        tier2Label: 'Alasan Ilmiah (Tingkat 2):',
+        tier2: [
+          'Posisi dan momentum elektron tidak dapat ditentukan secara pasti bersamaan (ketidakpastian Heisenberg), sehingga digambarkan sebagai fungsi gelombang probabilitas.',
+          'Elektron bergerak dengan kecepatan konstan di lintasan melingkar dua dimensi.',
+          'Elektron tidak memiliki sifat gelombang sehingga hanya dapat menempati wadah padat.'
+        ],
+        correct2: 0,
+        remediation: 'Pelajari kembali <strong>LOM-02 (Virtual 3D Orbital Viewer)</strong> dan aktifkan perbandingan Orbit Bohr vs Orbital Kuantum.'
+      },
+      {
+        q: '2. Kombinasi empat bilangan kuantum (n, l, m, s) manakah yang TIDAK MUNGKIN (terlarang) dimiliki oleh suatu elektron?',
+        tier1: [
+          '(2, 1, 0, +½)',
+          '(3, 2, −1, −½)',
+          '(2, 2, 0, +½)'
+        ],
+        correct1: 2,
+        tier2Label: 'Alasan Ilmiah (Tingkat 2):',
+        tier2: [
+          'Nilai bilangan kuantum azimut l selalu memenuhi aturan 0 ≤ l ≤ n − 1, sehingga pada n = 2 tidak ada l = 2.',
+          'Nilai bilangan kuantum spin s tidak boleh bernilai positif pada kulit n = 2.',
+          'Bilangan kuantum magnetik m harus selalu lebih besar dari n.'
+        ],
+        correct2: 0,
+        remediation: 'Coba masukkan n=2 dan l=2 pada <strong>LOM-03 (Quantum Address Builder)</strong> untuk melihat peringatan aturan matematisnya.'
+      },
+      {
+        q: '3. Ketika atom besi (₂₆Fe: [Ar] 4s² 3d⁶) membentuk ion Fe²⁺, elektron dilepaskan terlebih dahulu dari subkulit...',
+        tier1: [
+          'Subkulit 3d terlebih dahulu.',
+          'Subkulit 4s terlebih dahulu.',
+          'Subkulit 3p terlebih dahulu.'
+        ],
+        correct1: 1,
+        tier2Label: 'Alasan Ilmiah (Tingkat 2):',
+        tier2: [
+          'Elektron selalu dilepas dari kulit terluar dengan bilangan kuantum utama (n) terbesar, yaitu 4s sebelum 3d.',
+          'Elektron harus dilepas dari subkulit yang ditulis paling kanan dalam konfigurasi.',
+          'Subkulit 3p memiliki energi paling tinggi pada atom besi netral.'
+        ],
+        correct2: 0,
+        remediation: 'Ingat konsep kestabilan kulit terluar: saat ionisasi logam transisi, elektron dari <strong>4s</strong> dilepas sebelum <strong>3d</strong>.'
+      }
+    ];
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizData.map((item, idx) => `
+        <div class="p-5 rounded-2xl bg-navy-900/90 border border-slate-700/80 space-y-4">
+          <div>
+            <div class="text-sm sm:text-base font-semibold text-white mb-2.5">${item.q}</div>
+            <div class="space-y-2">
+              ${item.tier1.map((opt, oi) => `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-cyan-500/40 cursor-pointer text-xs sm:text-sm text-slate-300">
+                  <input type="radio" name="q${idx}_t1" value="${oi}" class="mt-0.5 accent-cyan-500" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-800">
+            <div class="text-xs font-semibold text-violet-300 uppercase tracking-wider mb-2">${item.tier2Label}</div>
+            <div class="space-y-2">
+              ${item.tier2.map((opt, oi) => `
+                <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-violet-500/40 cursor-pointer text-xs sm:text-sm text-slate-300">
+                  <input type="radio" name="q${idx}_t2" value="${oi}" class="mt-0.5 accent-violet-500" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function gradeQuiz() {
+      let fullCorrect = 0;
+      let details = '';
+      quizData.forEach((item, idx) => {
+        const t1 = document.querySelector(`input[name="q${idx}_t1"]:checked`);
+        const t2 = document.querySelector(`input[name="q${idx}_t2"]:checked`);
+        const ok1 = t1 && parseInt(t1.value) === item.correct1;
+        const ok2 = t2 && parseInt(t2.value) === item.correct2;
+
+        if (ok1 && ok2) {
+          fullCorrect++;
+          details += `<div class="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/40 text-xs text-emerald-200"><i class="fa-solid fa-circle-check mr-1.5"></i><strong>Soal ${idx + 1}:</strong> Paham Konsep Utuh (Jawaban &amp; alasan ilmiah benar).</div>`;
+        } else if (ok1 && !ok2) {
+          details += `<div class="p-3 rounded-xl bg-amber-950/30 border border-amber-500/40 text-xs text-amber-200"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i><strong>Soal ${idx + 1}:</strong> Terdeteksi Miskonsepsi / Menebak (Konsep benar, alasan belum tepat). ${item.remediation}</div>`;
+        } else {
+          details += `<div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/40 text-xs text-rose-200"><i class="fa-solid fa-circle-xmark mr-1.5"></i><strong>Soal ${idx + 1}:</strong> Belum Paham Konsep. ${item.remediation}</div>`;
+        }
+      });
+
+      const pct = Math.round((fullCorrect / quizData.length) * 100);
+      const box = document.getElementById('quizResultBox');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+          <div>
+            <h3 class="font-bold text-lg text-white">Hasil Diagnosa Pemahaman Konsep</h3>
+            <p class="text-xs text-slate-400">Skor penuh hanya diberikan jika Tingkat 1 (Konsep) dan Tingkat 2 (Alasan) benar keduanya.</p>
+          </div>
+          <div class="text-2xl font-extrabold font-mono ${pct >= 80 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-rose-400'}">${pct}% (${fullCorrect}/${quizData.length})</div>
+        </div>
+        <div class="space-y-2">${details}</div>
+      `;
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('#quizContainer input[type="radio"]').forEach(r => r.checked = false);
+      document.getElementById('quizResultBox').classList.add('hidden');
+    }
+
+    // ===================== INITIALIZATION =====================
+    window.addEventListener('resize', resizeOrbitalCanvas);
+    window.addEventListener('load', () => {
+      switchTab('lom1');
+      selectOrbital('2pz');
+      renderQuiz();
+      resizeOrbitalCanvas();
+      drawOrbitalFrame();
+    });
+  </script>
+</body>
+</html>
